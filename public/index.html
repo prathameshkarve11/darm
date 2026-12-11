@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DARM Explorer</title>
+<meta name="description" content="Map relationships as living, two-sided structures. Private, encrypted and yours.">
+<meta name="theme-color" content="#0b0c10">
+<link rel="icon" href="/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<main id="auth" class="auth" hidden>
+  <div class="glow g1"></div><div class="glow g2"></div>
+  <section class="hero">
+    <div class="brand"><img src="/logo.svg" alt="" width="34" height="34"><span>DARM</span></div>
+    <h1>A relationship is never just one line.</h1>
+    <p class="lead">Map what each person brings, and what actually forms between them. Colour, weight and time included.</p>
+    <svg class="art" viewBox="0 0 420 200" role="img" aria-label="Two people connected to a central relationship with lines of different colour and thickness">
+      <defs><radialGradient id="rg"><stop offset="0" stop-color="#c4b8ff"/><stop offset="1" stop-color="#9bd7ff"/></radialGradient></defs>
+      <line x1="60" y1="60" x2="210" y2="105" stroke="#5ee6a8" stroke-width="11" stroke-linecap="round" opacity=".9"/>
+      <line x1="360" y1="60" x2="210" y2="105" stroke="#6ea8ff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+      <circle cx="210" cy="105" r="42" fill="url(#rg)" opacity=".12"/>
+      <circle cx="210" cy="105" r="26" fill="url(#rg)" opacity=".9"/>
+      <circle cx="60" cy="60" r="26" fill="#1a1b22" stroke="#ffffff30"/><circle cx="360" cy="60" r="26" fill="#1a1b22" stroke="#ffffff30"/>
+      <text x="60" y="66" class="at">A</text><text x="360" y="66" class="at">B</text>
+      <text x="210" y="168" class="am">what forms between them</text>
+    </svg>
+    <ul class="pills"><li>Private by design</li><li>Encrypted maps</li><li>Works on any screen</li></ul>
+  </section>
+  <section class="card" aria-labelledby="atitle">
+    <h2 id="atitle">Welcome</h2>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" class="on" data-mode="login">Log in</button>
+      <button type="button" role="tab" data-mode="register">Create account</button>
+    </div>
+    <form id="aform" novalidate>
+      <label>Email<input id="aemail" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com"></label>
+      <label>Password<input id="apass" type="password" autocomplete="current-password" required minlength="10" placeholder="At least 10 characters"></label>
+      <p id="aerr" class="err" role="alert"></p>
+      <button id="asubmit" class="btn primary" type="submit">Log in</button>
+    </form>
+    <p class="fine">Your maps are encrypted on the server. The admin can read feedback, never your relationships.</p>
+  </section>
+</main>
+
+<div id="app" data-v="graph" hidden>
+  <header class="top">
+    <div class="brand"><img src="/logo.svg" alt="" width="28" height="28"><span>DARM Explorer</span></div>
+    <span class="grow"></span>
+    <span id="sv" class="sv" aria-live="polite"></span>
+    <button class="btn ghost sm" id="fbBtn">Feedback</button>
+    <button class="btn ghost sm" id="adminBtn" hidden>Admin</button>
+    <button class="btn ghost sm" id="accBtn">Account</button>
+  </header>
+
+  <div class="work">
+    <aside class="panel left">
+      <h2>People</h2>
+      <form id="pform" class="row">
+        <input id="pname" placeholder="Add a name" maxlength="40" aria-label="New person name" autocomplete="off">
+        <button class="btn primary sm" type="submit">Add</button>
+      </form>
+      <ul id="people" class="list"></ul>
+
+      <h2>Connect two people</h2>
+      <form id="cform" class="stack">
+        <div class="row2"><select id="selA" aria-label="First person"></select><select id="selB" aria-label="Second person"></select></div>
+        <select id="selCtx" aria-label="Context"></select>
+        <button class="btn primary" type="submit">Create relationship</button>
+      </form>
+
+      <h2>Relationships</h2>
+      <ul id="rels" class="list"></ul>
+    </aside>
+
+    <section class="stage">
+      <svg id="svg" aria-label="Relationship graph"><g id="g"></g></svg>
+      <div class="bar">
+        <div class="seg" id="modeSeg"><button data-m="dominant" class="on">Dominant</button><button data-m="composite">Composite</button></div>
+        <div class="zoom"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button><button id="zfit" aria-label="Reset view">Fit</button></div>
+      </div>
+      <p class="hint">Drag people or the centre dots. Tap a centre dot to edit it.</p>
+    </section>
+
+    <aside class="panel right">
+      <h2>Edit</h2>
+      <div id="insp"></div>
+    </aside>
+  </div>
+
+  <nav class="mnav" aria-label="Sections">
+    <button data-v="people">People</button>
+    <button data-v="graph" class="on">Graph</button>
+    <button data-v="edit">Edit</button>
+  </nav>
+</div>
+
+<dialog id="dFb">
+  <h2>Send feedback</h2>
+  <p class="fine">Your email is attached so the admin can reply. Your relationship maps are never included.</p>
+  <form id="fbForm" class="stack">
+    <div class="rate" role="radiogroup" aria-label="Rating"><button type="button" data-r="1">1</button><button type="button" data-r="2">2</button><button type="button" data-r="3">3</button><button type="button" data-r="4">4</button><button type="button" data-r="5">5</button></div>
+    <textarea id="fbMsg" rows="5" maxlength="2000" placeholder="What works, what feels off, what is missing?" required></textarea>
+    <div class="row end"><button type="button" class="btn ghost" data-close>Close</button><button class="btn primary" type="submit">Send</button></div>
+  </form>
+</dialog>
+
+<dialog id="dAdmin">
+  <h2>Admin</h2>
+  <p class="fine">You see totals and feedback only. No tool here can open anyone's maps.</p>
+  <div id="adminBody"></div>
+  <div class="row end"><button class="btn ghost" data-close>Close</button></div>
+</dialog>
+
+<dialog id="dAcc">
+  <h2>Account</h2>
+  <p id="accEmail" class="fine"></p>
+  <div class="stack">
+    <div class="row2"><button class="btn ghost" id="expJson">Export JSON</button><button class="btn ghost" id="expSvg">Export image</button></div>
+    <label class="btn ghost filebtn">Import JSON<input id="impFile" type="file" accept="application/json,.json" hidden></label>
+    <button class="btn ghost" id="outBtn">Log out</button>
+    <hr>
+    <p class="fine">Delete account removes your login and all your maps for good.</p>
+    <input id="delPass" type="password" placeholder="Your password" autocomplete="current-password">
+    <button class="btn danger" id="delBtn">Delete my account</button>
+  </div>
+  <div class="row end"><button class="btn ghost" data-close>Close</button></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+<script src="/app.js"></script>
+</body>
+</html>
